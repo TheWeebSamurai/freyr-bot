@@ -1,5 +1,5 @@
 import chalk from 'chalk'
-import {Client, Events, GatewayIntentBits, Collection, MessageFlags} from 'discord.js'
+import {Client, Events, GatewayIntentBits, Collection, MessageFlags, Partials} from 'discord.js'
 import config from "./settings";
 const { token } = config;
 import fs from 'fs'
@@ -28,7 +28,7 @@ async function connectDB() {
 }
 
 connectDB();
-const client = new Client({intents: [GatewayIntentBits.Guilds, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages]})
+const client = new Client({intents: [GatewayIntentBits.Guilds, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages], partials: [Partials.Message]}) // partials: hear about deletes of messages sent before a restart
 // client.once('clientReady', (ready) => {
 //     console.log(chalk.green(`Logged in as ${ready.user.username}`))
 

@@ -20,7 +20,7 @@ export function verify(secret: string, headers: Record<string, unknown>, method:
     return Math.abs(now - Number(timestamp)) < MAX_AGE_MS && given.length === wanted.length && crypto.timingSafeEqual(given, wanted);
 }
 
-export async function callBackend(path: string, payload: unknown): Promise<{ status: number; data: any }> {
+export async function callBackend(path: string, payload: unknown, timeoutMs = 45_000): Promise<{ status: number; data: any }> {
     const body = JSON.stringify(payload);
     const timestamp = String(Date.now());
     try {
@@ -32,7 +32,7 @@ export async function callBackend(path: string, payload: unknown): Promise<{ sta
                 "x-freyr-signature": sign(config.ticket_shared_secret, timestamp, "POST", path, body),
             },
             body,
-            signal: AbortSignal.timeout(45_000), // opening a ticket creates a channel before it answers
+            signal: AbortSignal.timeout(timeoutMs), // long by default: opening a ticket creates a channel before it answers
         });
         return { status: response.status, data: await response.json().catch(() => null) };
     } catch {

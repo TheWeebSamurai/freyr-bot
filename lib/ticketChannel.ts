@@ -13,6 +13,7 @@ export interface NewTicket {
 
 const MEMBER = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ReadMessageHistory, PermissionFlagsBits.AttachFiles, PermissionFlagsBits.AddReactions];
 const WEBHOOK_NAME = "FreyrAds tickets";
+const COLOURS = { help: 0x5865f2, bug: 0xe67e22, report: 0xe74c3c } as const;
 
 /** Finds or makes the ticket's channel and its one webhook. The channel topic holds the ticket id, so repeating is safe. */
 export async function provisionTicket(client: Client, ticket: NewTicket) {
@@ -46,10 +47,12 @@ export async function provisionTicket(client: Client, ticket: NewTicket) {
         });
 
         const embed = new EmbedBuilder()
-            .setColor("#5865F2")
-            .setAuthor({ name: `${ticket.type.toUpperCase()} ticket by ${ticket.openerName}`.slice(0, 256) })
+            .setColor(COLOURS[ticket.type])
             .setTitle(`🎫 ${ticket.title}`)
-            .setDescription(`${ticket.description}\n\n**Staff will be with you shortly, please refrain from mass pinging**`);
+            .setDescription(ticket.description)
+            .addFields({ name: "Type", value: ticket.type[0].toUpperCase() + ticket.type.slice(1), inline: true }, { name: "Opened by", value: opener ? `<@${opener.id}>` : ticket.openerName, inline: true })
+            .setFooter({ text: "Staff will be with you shortly. Please don't mass ping. Replies here show on the dashboard." })
+            .setTimestamp();
         const close = new ActionRowBuilder<ButtonBuilder>().addComponents(
             new ButtonBuilder().setCustomId("ticket_close_button").setLabel("Close Ticket").setEmoji("🔒").setStyle(ButtonStyle.Danger),
         );

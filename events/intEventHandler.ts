@@ -13,6 +13,7 @@ import { announceIssue, announceStatusChange } from "../handlers/issueHandler";
 import issueModel from "../models/issueModel";
 import { closeTicket } from "../handlers/closeTicket";
 import { newTicketModal, openTicket } from "../handlers/openTicket";
+import { saveProfile } from "../handlers/profileModal";
 
 export default {
     name: Events.InteractionCreate,
@@ -65,6 +66,10 @@ export default {
         // MODAL HANDLING
         // ===============================
         if (interaction.isModalSubmit()) {
+
+            if (interaction.customId === "support_profile_modal") {
+                await saveProfile(interaction);
+            }
 
             if (interaction.customId === "custom_ticket_modal") {
                 await openTicket(interaction);
