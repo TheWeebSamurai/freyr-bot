@@ -15,6 +15,10 @@ const list = (name: string) => env(name).split(",").map((s) => s.trim()).filter(
 const config = {
     token: env("TOKEN"),
     beta_token: env("BETA_TOKEN"),
+    // true = log in as the main bot instead of the beta one
+    main_bot: env("BOT_MAIN") === "true",
+    // true = ignore every server but GUILDID, and DMs. For a test copy sharing its token with the live bot.
+    only_guild: env("ONLY_GUILD") === "true",
     clientId: env("CLIENTID"),
     bclient_id: env("BCLIENT_ID"),
     guildId: env("GUILDID"),

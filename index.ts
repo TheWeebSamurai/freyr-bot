@@ -69,7 +69,10 @@ for(const file of eventFiles) {
         client.once(event.name, (...args) => event.execute(...args))
     }
     if(event.on) {
-        client.on(event.name, (...args) => event.execute(...args));
+        client.on(event.name, (...args: any[]) => {
+            if (config.only_guild && (args[0]?.guildId ?? args[0]?.guild?.id) !== config.guildId) return;
+            return event.execute(...args);
+        });
     }
 }
 
@@ -116,7 +119,7 @@ export default client;
 if (config.site_monitor) startWebsiteMonitor(client)
 startInternalApi(client)
 
-client.login(config.beta_token); 
+client.login(config.main_bot ? config.token : config.beta_token);
 
 
 process.on("unhandledRejection", (reason, promise) => {
