@@ -1,10 +1,15 @@
 import { SlashCommandBuilder, EmbedBuilder, ButtonBuilder, ActionRowBuilder, ButtonStyle, ChatInputCommandInteraction, PermissionFlagsBits, MessageFlags, User } from "discord.js";
 import { Client } from "discord.js";
 import mongoose from "mongoose";
+import config from "../../settings";
 const db = mongoose.connection
 export default {
     data: new SlashCommandBuilder().setName("give_coin").setDescription("Give's coins to a user").addUserOption(opt => opt.setName("target_user").setRequired(true).setDescription("Please mention the user whom you want to add coins to ")).addNumberOption(opt => opt.setName("coin_amount").setDescription("How many coins do you want to give to the user?").setMinValue(1).setMaxValue(3).setRequired(true)),
     async execute(interaction: ChatInputCommandInteraction) {
+        // Coins are worth money: only the ids in ADMIN_USER_IDS may hand them out.
+        if (!config.admin_user_ids.includes(interaction.user.id) || interaction.guildId !== config.guildId) {
+            return interaction.reply({ content: "❌ You can't use this command.", flags: MessageFlags.Ephemeral });
+        }
         const mentioned_user = interaction.options.getUser("target_user", true);
         const amount_of_coins = interaction.options.getNumber("coin_amount", true);
         try {

@@ -29,6 +29,7 @@ export async function closeTicket(channel: TextChannel, reason: string): Promise
             ticket_id: `ticket-${randomUUID()}`, // unguessable: it is the transcript's address
             ticket_channel_id: channel.id,
             ticket_creator_id: data.discordUserId ?? "dashboard",
+            ticket_type: data.type,
             ticket_title: data.title,
             ticket_description: data.description,
             opened_at: data.createdAt,

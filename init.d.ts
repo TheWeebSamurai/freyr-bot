@@ -20,6 +20,7 @@ declare module "express-session" {
         avatar: string | null;
         email?: string;
       },
-      oauth_redirect: string;
+      oauth_redirect?: string;
+      oauth_state?: string;
     }
   }

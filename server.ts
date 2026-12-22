@@ -7,6 +7,9 @@ import config, { discord_oauth_client_id, discord_oauth_redirect, session_secret
 import { fileURLToPath } from "url";
 import session from 'express-session'
 import axios from "axios";
+import { randomBytes } from "crypto";
+import { canReadTranscript } from "./lib/transcriptAccess";
+import { safeRedirect } from "./lib/webAuth";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -40,7 +43,7 @@ app.get(
     "/render-transcript/:id",
     renderLimiter,
     requireAuth,
-    (req, res) => {
+    async (req, res) => {
       const { id } = req.params;
   
       if (!/^[a-zA-Z0-9_-]+$/.test(id)) {
@@ -49,7 +52,8 @@ app.get(
   
       const filePath = path.join(__dirname, "transcripts", `${id}.html`);
   
-      if (!fs.existsSync(filePath)) {
+      // Someone else's transcript answers the same as a missing one.
+      if (!fs.existsSync(filePath) || !(await canReadTranscript(req.session.user!.id, id))) {
         return res
           .status(404)
           .sendFile(path.join(__dirname, "pages", "error.html"));
@@ -73,8 +77,10 @@ app.get("/logout", (req, res) => {
     const redirect = req.query.redirect as string | undefined;
   
     if (redirect) {
-      req.session.oauth_redirect = redirect;
+      req.session.oauth_redirect = safeRedirect(redirect);
     }
+    // Proves the callback belongs to a sign-in started in this browser.
+    req.session.oauth_state ||= randomBytes(16).toString("hex");
   
     const oauthUrl =
       "https://discord.com/oauth2/authorize?" +
@@ -83,6 +89,7 @@ app.get("/logout", (req, res) => {
         redirect_uri: discord_oauth_redirect!,
         response_type: "code",
         scope: "identify",
+        state: req.session.oauth_state,
       }).toString();
   
       res.send(`
@@ -379,6 +386,10 @@ app.get("/logout", (req, res) => {
     if (!code) {
       return res.status(400).send("No OAuth code provided");
     }
+    if (!req.session.oauth_state || req.query.state !== req.session.oauth_state) {
+      return res.redirect("/login-failed");
+    }
+    delete req.session.oauth_state;
   
     try {
       const tokenRes = await axios.post(
@@ -408,15 +419,15 @@ app.get("/logout", (req, res) => {
         }
       );
   
+      const redirectTo = safeRedirect(req.session.oauth_redirect);
+      // A new session id once signed in.
+      await new Promise<void>((done, fail) => req.session.regenerate((err) => (err ? fail(err) : done())));
+
       req.session.user = {
         id: userRes.data.id,
         username: userRes.data.username,
         avatar: userRes.data.avatar,
       };
-  
-      const redirectTo = req.session.oauth_redirect || "/";
-  
-      delete req.session.oauth_redirect;
   
       res.redirect(redirectTo);
     } catch (err) {

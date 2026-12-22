@@ -3,8 +3,8 @@ import config from "../settings";
 import { getBotSettings } from "./botSettings";
 import type { IStaff } from "../models/botSettings";
 
-const listed = (member: GuildMember, list: IStaff[]) => list.some((s) => (s.kind === "user" ? s.id === member.id : member.roles.cache.has(s.id)));
-const boss = (member: GuildMember) => member.permissions.has(PermissionFlagsBits.Administrator) || config.admin_user_ids.includes(member.id);
+export const listed = (member: GuildMember, list: IStaff[]) => list.some((s) => (s.kind === "user" ? s.id === member.id : member.roles.cache.has(s.id)));
+export const boss = (member: GuildMember) => member.permissions.has(PermissionFlagsBits.Administrator) || config.admin_user_ids.includes(member.id);
 
 /** Staff for any kind of ticket (may fill in a support profile). */
 export async function isAnyStaff(member: GuildMember) {

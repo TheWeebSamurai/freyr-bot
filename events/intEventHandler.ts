@@ -105,7 +105,7 @@ export default {
                 let issue_created = await issueModal.create({
                     issue_title,
                     issue_description,
-                    issue_severity: issue_type[0].toUpperCase(),
+                    issue_severity: issue_type[0].toUpperCase() as "SIMPLE" | "MODERATE" | "HEAVY" | "EXTREME",
                     issue_author: interaction.user.username
                 })
                 await announceIssue(issue_created.issue_id, interaction.client)

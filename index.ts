@@ -6,6 +6,7 @@ import fs from 'fs'
 import path from 'path'
 import { redis } from './redis.ts'
 import './server.ts'
+import { useClient } from './lib/transcriptAccess'
 import { startInternalApi } from './lib/internalApi.ts'
 import './handlers/handleExpired.ts'
 import { WebhookClient } from 'discord.js';
@@ -117,6 +118,7 @@ for(const file of noPrefFiles) {
 export default client;
 
 if (config.site_monitor) startWebsiteMonitor(client)
+useClient(client)
 startInternalApi(client)
 
 client.login(config.main_bot ? config.token : config.beta_token);
