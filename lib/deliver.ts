@@ -11,6 +11,8 @@ export interface OutgoingMessage {
     userId: number;
     username: string;
     content: string;
+    /** short-lived links to the dashboard's copies */
+    files?: { name: string; url: string }[];
 }
 
 const running = new Map<string, Promise<string>>();
@@ -38,7 +40,8 @@ async function post(client: Client, message: OutgoingMessage) {
     if (!discordMessageId) {
         const webhook = new WebhookClient({ id: message.webhookId, token: message.webhookToken });
         const sent = await webhook.send({
-            content: message.content,
+            content: message.content || undefined,
+            files: await download(message.files ?? []),
             username: webhookName(message.username),
             avatarURL: await discord_links.avatarOf(client, message.userId),
             allowedMentions: { parse: [] }, // dashboard users can never ping anyone
@@ -49,9 +52,19 @@ async function post(client: Client, message: OutgoingMessage) {
     return discordMessageId;
 }
 
+async function download(files: { name: string; url: string }[]) {
+    return Promise.all(
+        files.map(async (file) => {
+            const response = await fetch(file.url, { signal: AbortSignal.timeout(10_000) });
+            if (!response.ok) throw new Error(`Could not read ${file.name} from storage (${response.status})`);
+            return { name: file.name, attachment: Buffer.from(await response.arrayBuffer()) };
+        }),
+    );
+}
+
 async function alreadyPosted(client: Client, message: OutgoingMessage, since: Date) {
     const channel = (await client.channels.fetch(message.channelId)) as TextChannel;
     const after = SnowflakeUtil.generate({ timestamp: since.getTime() - 5000 }).toString();
     const recent = await channel.messages.fetch({ after, limit: 100 });
-    return recent.find((m) => m.webhookId === message.webhookId && m.content === message.content)?.id;
+    return recent.find((m) => m.webhookId === message.webhookId && m.content === message.content && m.attachments.size === (message.files?.length ?? 0))?.id;
 }

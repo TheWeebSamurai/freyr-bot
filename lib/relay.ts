@@ -12,12 +12,11 @@ function ignored(message: Message) {
     return message.client.no_pref_commands.has(message.content.trim().split(/ +/)[0]?.toLowerCase());
 }
 
-/** Files are not copied yet, so say that there were some. */
-export const textOf = (message: Message) =>
-    [message.cleanContent, message.attachments.size || message.stickers.size ? "📎 Sent a file in Discord" : ""].filter(Boolean).join("\n");
+/** Stickers are not copied, so say there was one. Files travel separately. */
+export const textOf = (message: Message) => [message.cleanContent, message.stickers.size ? "(sent a sticker)" : ""].filter(Boolean).join("\n");
 
 export async function relay(message: Message) {
-    if (!isTicketChannel(message.channel) || ignored(message) || !textOf(message)) return;
+    if (!isTicketChannel(message.channel) || ignored(message) || (!textOf(message) && !message.attachments.size)) return;
     const member = message.member ?? (await message.guild!.members.fetch(message.author.id).catch(() => null));
     if (!member) return;
 
@@ -25,6 +24,7 @@ export async function relay(message: Message) {
         channelId: message.channelId,
         discordMessageId: message.id,
         content: textOf(message),
+        attachments: [...message.attachments.values()].map((a) => ({ url: a.url, name: a.name, size: a.size })),
         createdAt: message.createdTimestamp,
         isStaff: await isStaffHere(member, message.channel),
         author: {
