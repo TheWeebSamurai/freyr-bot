@@ -24,25 +24,21 @@ const config = {
     api_password: env("API_PASSWORD"),
     redis_url: env("REDIS_URL"),
     mongoose_url: env("MONGOOSE_URL"),
-    issue_channel: env("ISSUE_CHANNEL"),
     ticket_handler_port: Number(env("TICKET_HANDLER_PORT") || 3000),
     discord_oauth_client_id: env("DISCORD_OAUTH_CLIENT_ID"),
     discord_oauth_client_scrt: env("DISCORD_OAUTH_CLIENT_SCRT"),
     discord_oauth_redirect: env("DISCORD_OAUTH_REDIRECT"),
     session_secret: env("SESSION_SECRET"),
-    staff_ticket_log_id: env("STAFF_TICKET_LOG_ID"),
     webhook_url: env("WEBHOOK_URL"),
     maintainenace: env("MAINTAINENACE") === "true",
     testers: list("TESTERS"),
+    // Who may run /setup. Everything about channels and staff is set there and kept in the database.
+    admin_user_ids: list("ADMIN_USER_IDS"),
 
     // Tickets shared with the dashboard
     backend_url: env("BACKEND_URL"),
     ticket_shared_secret: env("TICKET_SHARED_SECRET"),
     internal_port: Number(env("BOT_INTERNAL_PORT") || 3100),
-    ticket_category_id: env("TICKET_CATEGORY_ID"),
-    report_category_id: env("REPORT_CATEGORY_ID"),
-    staff_role_ids: list("STAFF_ROLE_IDS"),
-    report_role_ids: list("REPORT_ROLE_IDS"),
     transcript_url: env("TRANSCRIPT_URL") || "https://tickets.freyrads.xyz",
     site_monitor: env("SITE_MONITOR") !== "false",
 };

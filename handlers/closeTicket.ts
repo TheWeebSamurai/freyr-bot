@@ -3,6 +3,7 @@ import { randomUUID } from "crypto";
 import fs from "fs";
 import path from "path";
 import config from "../settings";
+import { getBotSettings } from "../lib/botSettings";
 import ticketmodel from "../models/ticketmodel";
 import { callBackend } from "../lib/backendLink";
 import { generateDiscordTranscript } from "./ticketCloseHandler";
@@ -65,9 +66,10 @@ export async function closeTicket(channel: TextChannel, reason: string): Promise
     }
 
     // Report transcripts never go to the general staff log.
-    if (data?.type !== "report" && config.staff_ticket_log_id) {
+    const { logChannelId } = await getBotSettings();
+    if (data?.type !== "report" && logChannelId) {
         try {
-            const log = (await channel.client.channels.fetch(config.staff_ticket_log_id)) as TextChannel;
+            const log = (await channel.client.channels.fetch(logChannelId)) as TextChannel;
             await log.send({ content: "🎫[Ticket-System] A ticket has been closed!", files: [new AttachmentBuilder(filePath, { name: `${ticket.ticket_id}.html` })] });
         } catch (err) {
             console.error("Could not log the transcript:", err instanceof Error ? err.message : err);
