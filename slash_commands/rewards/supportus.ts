@@ -11,7 +11,7 @@ import {
   } from "discord.js";
   import axios from "axios";
   import crypto from "crypto";
-  import config, { api_password } from "../../config";
+  import config, { api_password } from "../../settings";
   
   const cooldown = new Map<string, number>();
   const COOLDOWN_TIME = 1000 * 60 * 60 * 23; // 23 hours

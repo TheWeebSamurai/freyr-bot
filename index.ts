@@ -1,15 +1,17 @@
 import chalk from 'chalk'
 import {Client, Events, GatewayIntentBits, Collection, MessageFlags} from 'discord.js'
-import config from "./config.js";
+import config from "./settings";
 const { token } = config;
 import fs from 'fs'
 import path from 'path'
 import { redis } from './redis.ts'
 import './server.ts'
+import { startInternalApi } from './lib/internalApi.ts'
 import './handlers/handleExpired.ts'
 import { WebhookClient } from 'discord.js';
 
-export const hook = new WebhookClient({url: config.webhook_url})
+// The status webhook is optional (staging runs without it).
+export const hook = config.webhook_url ? new WebhookClient({url: config.webhook_url}) : { send: async (_message: { content: string }) => {} }
 
 
 import mongoose from "mongoose";
@@ -111,7 +113,8 @@ for(const file of noPrefFiles) {
 
 export default client;
 
-startWebsiteMonitor(client)
+if (config.site_monitor) startWebsiteMonitor(client)
+startInternalApi(client)
 
 client.login(config.beta_token); 
 

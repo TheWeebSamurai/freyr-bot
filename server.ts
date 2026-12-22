@@ -3,7 +3,7 @@ import rateLimit from "express-rate-limit";
 import fs from "fs";
 import path from "path";
 import chalk from "chalk";
-import config, { discord_oauth_client_id, discord_oauth_redirect, session_secret } from "./config";
+import config, { discord_oauth_client_id, discord_oauth_redirect, session_secret } from "./settings";
 import { fileURLToPath } from "url";
 import session from 'express-session'
 import axios from "axios";

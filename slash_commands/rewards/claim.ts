@@ -4,7 +4,7 @@ import {
   MessageFlags,
   SlashCommandBuilder,
 } from "discord.js";
-import config from "../../config";
+import config from "../../settings";
 import mongoose from "mongoose";
 
 const cooldowns = new Map<string, number>();

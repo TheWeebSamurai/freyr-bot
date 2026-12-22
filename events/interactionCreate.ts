@@ -1,4 +1,4 @@
-import config from "../config";
+import config from "../settings";
 
 const { Events, MessageFlags } = require('discord.js');
 

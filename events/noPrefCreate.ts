@@ -1,5 +1,5 @@
 import { Events,  MessageFlags, Message} from "discord.js";
-import config, { prefix } from "../config";
+import config, { prefix } from "../settings";
 import chalk from "chalk";
 
 export default {

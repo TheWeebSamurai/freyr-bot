@@ -1,74 +1,16 @@
-import { Message, TextChannel , EmbedBuilder, ButtonBuilder, ButtonStyle, ActionRowBuilder, PermissionFlagsBits, AttachmentBuilder} from "discord.js"
-import ticketmodel from '../models/ticketmodel'
-import { generateDiscordTranscript } from "../handlers/ticketCloseHandler"
-import  fs from 'fs'
-import path from 'path'
-import config from "../config"
+import { Message, PermissionFlagsBits, TextChannel } from "discord.js"
+import { closeTicket } from "../handlers/closeTicket"
 
 export default {
     name: "tfclose",
     async execute(message: Message, args: any[]) {
-        let commandUser = message.member
-        if(!commandUser?.permissions.has(PermissionFlagsBits.ManageChannels)) {
-            return;
-        }
-        let ticket_channel = message.channel as TextChannel
-        if(!ticket_channel.name.startsWith("ticket-")) return;
+        if(!message.member?.permissions.has(PermissionFlagsBits.ManageChannels)) return;
+        const channel = message.channel as TextChannel
+        if(!channel.name.startsWith("ticket-")) return;
 
-
-        let reason = args.join(" ") || "NO REASON PROVIDED"
-        const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-        let ticket = await ticketmodel.findOneAndUpdate({ticket_channel_id: ticket_channel.id, status: {$ne: "CLOSED"}}, {status: "CLOSED", ticket_close_reason: reason || "No Reason Provided", transcript_expiry: expiresAt}, {new: true})
-        if(!ticket) return
-        const html = generateDiscordTranscript(ticket);
-        const filePath = path.join(process.cwd(), "transcripts", `${ticket.ticket_id}.html`);
-        fs.mkdirSync(path.dirname(filePath), { recursive: true });
-        fs.writeFileSync(filePath, html);
-
-        setTimeout(() => {
-            fs.unlink(filePath, () => {});
-          }, 24 * 60 * 60 * 1000);
-
-        const customEmbed = new EmbedBuilder()
-        .setColor(0x7CFF00) // lime green
-        .setTitle("🎟️ Freyr Ticket Manager")
-        .setDescription(
-          [
-            "**Your ticket transcript is ready.**",
-            "",
-            "📄 Please download and store this transcript safely.",
-            "⏳ **This link expires in 24 hours.**",
-          ].join("\n")
-        )
-        .setFooter({
-          text: "Freyr • Secure Ticket System",
-        })
-        .setTimestamp();
-
-        const buttons = new ButtonBuilder().setLabel("Ticket Transcript").setEmoji("🎫").setStyle(ButtonStyle.Link).setURL(`https://tickets.freyrads.xyz/render-transcript/${ticket.ticket_id}`)
-        const actionrow = new ActionRowBuilder<ButtonBuilder>().addComponents(buttons)
- 
-
-        try {
-            const user = await message.client.users.fetch(ticket.ticket_creator_id);
-    
-            await user.send({
-                content: `📄 Your ticket has been closed.\n**Reason:** ${reason}`,
-                embeds: [customEmbed],
-                components: [actionrow]
-            });
-
-            const attachment = new AttachmentBuilder(filePath, {
-              name: `ticket-${user.id}.html`
-          })
-          const ticket_log_channel = await message.client.channels.fetch(config.staff_ticket_log_id) as TextChannel
-          await ticket_log_channel.send({content: "🎫[Ticket-System] A ticket has been closed!", files: [attachment]})
-        } catch (err) {
-            console.error("Could not DM user:", err);
-        }
-        
+        if(!(await closeTicket(channel, args.join(" ") || "NO REASON PROVIDED"))) return
 
         await message.reply("🎫 CLOSING TICKET")
-        setTimeout(() => ticket_channel.delete().catch(() => {}), 1500);
+        setTimeout(() => channel.delete().catch(() => {}), 1500);
     }
 }

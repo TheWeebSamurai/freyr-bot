@@ -1,7 +1,7 @@
 import { EmbedBuilder, TextChannel } from "discord.js";
 import { Client } from "discord.js";
 import issueModel from "../models/issueModel";
-import config from "../config";
+import config from "../settings";
 
 export function buildIssueEmbed(data: {
     id: string;

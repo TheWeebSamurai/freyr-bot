@@ -1,5 +1,5 @@
 import { Events,  MessageFlags, Message, MessageActivityType, TextChannel} from "discord.js";
-import config from "../config";
+import config from "../settings";
 import chalk from "chalk";
 import ticketmodel from "../models/ticketmodel";
 
@@ -32,8 +32,6 @@ export default {
             } 
 
             await check_for_ticket.save()
-        } else {
-            message.reply("This ticket doesn't exist!")
         }
     }
 }

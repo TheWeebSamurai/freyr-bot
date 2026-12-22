@@ -1,6 +1,6 @@
 import { Message, TextChannel, ChannelType, EmbedBuilder , PermissionFlagsBits} from "discord.js";
 import axios from "axios";
-import config from "../config.js";
+import config from "../settings";
 import mongoose from "mongoose";
 const db = mongoose.connection
 axios.defaults.baseURL = "https://scraper.133713373.xyz"
