@@ -28,11 +28,6 @@ const config = {
     api_password: env("API_PASSWORD"),
     redis_url: env("REDIS_URL"),
     mongoose_url: env("MONGOOSE_URL"),
-    ticket_handler_port: Number(env("TICKET_HANDLER_PORT") || 3000),
-    discord_oauth_client_id: env("DISCORD_OAUTH_CLIENT_ID"),
-    discord_oauth_client_scrt: env("DISCORD_OAUTH_CLIENT_SCRT"),
-    discord_oauth_redirect: env("DISCORD_OAUTH_REDIRECT"),
-    session_secret: env("SESSION_SECRET"),
     webhook_url: env("WEBHOOK_URL"),
     maintainenace: env("MAINTAINENACE") === "true",
     testers: list("TESTERS"),
@@ -43,10 +38,11 @@ const config = {
     backend_url: env("BACKEND_URL"),
     ticket_shared_secret: env("TICKET_SHARED_SECRET"),
     internal_port: Number(env("BOT_INTERNAL_PORT") || 3100),
-    transcript_url: env("TRANSCRIPT_URL") || "https://tickets.freyrads.xyz",
+    // where a closed ticket can be read
+    dashboard_url: (env("DASHBOARD_URL") || "https://dashboard.freyrads.xyz").replace(/\/$/, ""),
     retention_days: Number(env("TICKET_RETENTION_DAYS") || 90),
     site_monitor: env("SITE_MONITOR") !== "false",
 };
 
-export const { api_password, prefix, session_secret, discord_oauth_client_id, discord_oauth_redirect } = config;
+export const { api_password, prefix } = config;
 export default config;
