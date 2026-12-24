@@ -1,4 +1,3 @@
-import { mayRead, safeRedirect } from "../lib/webAuth";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "fs";
@@ -39,21 +38,4 @@ test("config.js converts to .env without printing values", () => {
         assert.equal(fs.readFileSync(path.join(dir, ".env"), "utf8"), 'TOKEN="secret-value"\nTESTERS="1,2"\n');
         fs.rmSync(dir, { recursive: true });
     }
-});
-
-test("sign-in only returns to a transcript page on this site", () => {
-    assert.equal(safeRedirect("/render-transcript/ticket-abc_1"), "/render-transcript/ticket-abc_1");
-    for (const bad of ["https://evil.example", "//evil.example", "/\\evil.example", "/render-transcript/a/../../logout", "/", undefined, ["/render-transcript/a"]]) {
-        assert.equal(safeRedirect(bad), "/");
-    }
-});
-
-test("only the opener and the staff for that kind of ticket may read a transcript", () => {
-    const nobody = { staff: false, reportStaff: false };
-    const staff = { staff: true, reportStaff: false };
-    assert.equal(mayRead("1", { ticket_creator_id: "1", ticket_type: "report" }, nobody), true);
-    assert.equal(mayRead("2", { ticket_creator_id: "1", ticket_type: "help" }, nobody), false);
-    assert.equal(mayRead("2", { ticket_creator_id: "1", ticket_type: "help" }, staff), true);
-    assert.equal(mayRead("2", { ticket_creator_id: "1", ticket_type: "report" }, staff), false);
-    assert.equal(mayRead("2", { ticket_creator_id: "1" }, staff), true);
 });

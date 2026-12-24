@@ -1,7 +1,5 @@
-import { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, TextChannel } from "discord.js";
+import { ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, TextChannel } from "discord.js";
 import { randomUUID } from "crypto";
-import fs from "fs";
-import path from "path";
 import config from "../settings";
 import { getBotSettings } from "../lib/botSettings";
 import ticketmodel from "../models/ticketmodel";
@@ -22,11 +20,10 @@ export async function closeTicket(channel: TextChannel, reason: string): Promise
     let ticket;
     if (status === 200) {
         if (data.alreadyClosed) return false;
-        // The bot keeps a copy only long enough to serve the transcript.
         const messages = await history(channel);
         ticket = await ticketmodel.create({
             ...closing,
-            ticket_id: `ticket-${randomUUID()}`, // unguessable: it is the transcript's address
+            ticket_id: `ticket-${randomUUID()}`,
             ticket_channel_id: channel.id,
             ticket_creator_id: data.discordUserId ?? "dashboard",
             ticket_type: data.type,
@@ -42,25 +39,17 @@ export async function closeTicket(channel: TextChannel, reason: string): Promise
         if (!ticket) return false;
     }
 
-    const filePath = path.join(process.cwd(), "transcripts", `${ticket.ticket_id}.html`);
-    fs.mkdirSync(path.dirname(filePath), { recursive: true });
-    fs.writeFileSync(filePath, generateDiscordTranscript(ticket));
-    setTimeout(() => fs.unlink(filePath, () => {}), 24 * 60 * 60 * 1000);
-
-    const embed = new EmbedBuilder()
-        .setColor(0x7cff00)
-        .setTitle("🎟️ Freyr Ticket Manager")
-        .setDescription("**Your ticket transcript is ready.**\n\n📄 Please download and store this transcript safely.\n⏳ **This link expires in 24 hours.**")
-        .setFooter({ text: "Freyr • Secure Ticket System" })
-        .setTimestamp();
-    const link = new ActionRowBuilder<ButtonBuilder>().addComponents(
-        new ButtonBuilder().setLabel("Ticket Transcript").setEmoji("🎫").setStyle(ButtonStyle.Link).setURL(`${config.transcript_url}/render-transcript/${ticket.ticket_id}`),
-    );
+    const transcript = new AttachmentBuilder(Buffer.from(generateDiscordTranscript(ticket)), { name: `${ticket.ticket_id}.html` });
 
     if (/^\d+$/.test(ticket.ticket_creator_id)) {
+        // A dashboard ticket stays readable there. One from before the dashboard isn't on it, so its opener gets the file.
+        const content = `📄 Your ticket has been closed.\n**Reason:** ${reason}`;
+        const link = new ActionRowBuilder<ButtonBuilder>().addComponents(
+            new ButtonBuilder().setLabel("View ticket").setEmoji("🎫").setStyle(ButtonStyle.Link).setURL(`${config.dashboard_url}/tickets/${data.ticketId}`),
+        );
         try {
             const user = await channel.client.users.fetch(ticket.ticket_creator_id);
-            await user.send({ content: `📄 Your ticket has been closed.\n**Reason:** ${reason}`, embeds: [embed], components: [link], allowedMentions: { parse: [] } });
+            await user.send({ content, ...(status === 200 ? { components: [link] } : { files: [transcript] }), allowedMentions: { parse: [] } });
         } catch (err) {
             console.error("Could not DM user:", err instanceof Error ? err.message : err);
         }
@@ -71,7 +60,7 @@ export async function closeTicket(channel: TextChannel, reason: string): Promise
     if (data?.type !== "report" && logChannelId) {
         try {
             const log = (await channel.client.channels.fetch(logChannelId)) as TextChannel;
-            await log.send({ content: "🎫[Ticket-System] A ticket has been closed!", files: [new AttachmentBuilder(filePath, { name: `${ticket.ticket_id}.html` })] });
+            await log.send({ content: "🎫[Ticket-System] A ticket has been closed!", files: [transcript] });
         } catch (err) {
             console.error("Could not log the transcript:", err instanceof Error ? err.message : err);
         }

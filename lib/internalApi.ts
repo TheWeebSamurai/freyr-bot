@@ -1,4 +1,4 @@
-/** Private HTTP API the dashboard backend calls. Listens on its own port, apart from the public transcript site. */
+/** Private HTTP API the dashboard backend calls. */
 import express from "express";
 import { Client, DiscordAPIError, RESTJSONErrorCodes } from "discord.js";
 import config from "../settings";
