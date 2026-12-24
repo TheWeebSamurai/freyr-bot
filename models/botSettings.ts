@@ -11,6 +11,10 @@ export interface IBotSettings {
     reportCategoryId?: string;
     logChannelId?: string;
     issueChannelId?: string;
+    /** the public category, and where the Create Ticket message is (/setup all) */
+    supportCategoryId?: string;
+    panelChannelId?: string;
+    panelMessageId?: string;
     staff: IStaff[];
     reportStaff: IStaff[];
 }
@@ -24,6 +28,9 @@ const schema = new Schema<IBotSettings>({
     reportCategoryId: String,
     logChannelId: String,
     issueChannelId: String,
+    supportCategoryId: String,
+    panelChannelId: String,
+    panelMessageId: String,
     staff: { type: [member], default: [] },
     reportStaff: { type: [member], default: [] },
 });
