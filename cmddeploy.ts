@@ -1,5 +1,5 @@
 import { REST, Routes, RESTPostAPIApplicationCommandsJSONBody } from "discord.js";
-import config from './config.js'
+import config from './settings'
 import fs from 'fs'
 import path from 'path'
 import chalk from "chalk";
@@ -22,14 +22,15 @@ for(const folder of commandFolders) {
     }
 }
 
-const rest = new REST().setToken(config.beta_token);
+const rest = new REST().setToken(config.main_bot ? config.token : config.beta_token);
 (async () => {
 try {
  console.log(chalk.blue(`Started Refreshing ${commands.length} application commands!`))
  commands.map(command => {
     console.log(chalk.green(`[LOADED] ${command.name}`))
  })
- const data = await rest.put(Routes.applicationGuildCommands(config.client_id, config.guildId), {body: commands})
+ const data = await rest.put(Routes.applicationGuildCommands(config.main_bot ? config.clientId : config.bclient_id || config.clientId, config.guildId), {body: commands})
+ console.log(chalk.green(`[DONE] Commands registered in server ${config.guildId}`))
 } catch(err) {
     console.log(chalk.red(`[ERROR] ${err}`))
 }

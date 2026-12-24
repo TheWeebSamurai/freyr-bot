@@ -1,7 +1,7 @@
 import { EmbedBuilder, TextChannel } from "discord.js";
 import { Client } from "discord.js";
 import issueModel from "../models/issueModel";
-import config from "../config";
+import { getBotSettings } from "../lib/botSettings";
 
 export function buildIssueEmbed(data: {
     id: string;
@@ -51,7 +51,7 @@ async function announceIssue(issue_id: string, client: Client) {
 
     const issue_embed = buildIssueEmbed(issue_data);
 
-    const channel = await client.channels.fetch(config.issue_channel) as TextChannel;
+    const channel = await client.channels.fetch((await getBotSettings()).issueChannelId ?? "0") as TextChannel;
 
     if (!channel || !channel.isTextBased()) {
         console.error("Configured issue channel is not a text-based channel.");
@@ -118,7 +118,7 @@ export async function announceStatusChange(
         .setTimestamp()
         .setFooter({ text: "Freyr Issue Management System" });
 
-    const channel = await client.channels.fetch(config.issue_channel) as TextChannel;
+    const channel = await client.channels.fetch((await getBotSettings()).issueChannelId ?? "0") as TextChannel;
     if (!channel || !channel.isTextBased()) return;
 
     await channel.send({ embeds: [embed] });

@@ -1,6 +1,6 @@
 import { Message, TextChannel, ChannelType, EmbedBuilder , PermissionFlagsBits} from "discord.js";
 import axios from "axios";
-import config from "../config.js";
+import config from "../settings";
 import mongoose from "mongoose";
 const db = mongoose.connection
 axios.defaults.baseURL = "https://scraper.133713373.xyz"
@@ -39,12 +39,10 @@ export default {
   .addFields(
     { name: "👤 Username", value: user.freyr_user_name || "N/A", inline: true },
     { name: "🪪 Freyr ID", value: user.freyr_id || "N/A", inline: true },
-    { name: "📧 Email", value: user.email || "N/A" },
 
     { name: "📸 Instagram", value: user.instagram_username || "Not set", inline: true },
     { name: "▶️ YouTube", value: user.youtube_username || "Not set", inline: true },
 
-    { name: "🔑 Verification Code", value: user.verification_code || "N/A", inline: false },
     { name: "📅 Created At", value: `<t:${Math.floor(new Date(user.createdAt).getTime() / 1000)}:F>` }
   )
   .setFooter({ text: "FreyrAds User Record" })

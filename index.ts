@@ -1,15 +1,19 @@
 import chalk from 'chalk'
-import {Client, Events, GatewayIntentBits, Collection, MessageFlags} from 'discord.js'
-import config from "./config.js";
+import {Client, Events, GatewayIntentBits, Collection, MessageFlags, Partials} from 'discord.js'
+import config from "./settings";
 const { token } = config;
 import fs from 'fs'
 import path from 'path'
 import { redis } from './redis.ts'
 import './server.ts'
+import { useClient } from './lib/transcriptAccess'
+import { startRetention } from './lib/retention'
+import { startInternalApi } from './lib/internalApi.ts'
 import './handlers/handleExpired.ts'
 import { WebhookClient } from 'discord.js';
 
-export const hook = new WebhookClient({url: config.webhook_url})
+// The status webhook is optional (staging runs without it).
+export const hook = config.webhook_url ? new WebhookClient({url: config.webhook_url}) : { send: async (_message: { content: string }) => {} }
 
 
 import mongoose from "mongoose";
@@ -26,7 +30,7 @@ async function connectDB() {
 }
 
 connectDB();
-const client = new Client({intents: [GatewayIntentBits.Guilds, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages]})
+const client = new Client({intents: [GatewayIntentBits.Guilds, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMessages, GatewayIntentBits.DirectMessages], partials: [Partials.Message]}) // partials: hear about deletes of messages sent before a restart
 // client.once('clientReady', (ready) => {
 //     console.log(chalk.green(`Logged in as ${ready.user.username}`))
 
@@ -67,7 +71,10 @@ for(const file of eventFiles) {
         client.once(event.name, (...args) => event.execute(...args))
     }
     if(event.on) {
-        client.on(event.name, (...args) => event.execute(...args));
+        client.on(event.name, (...args: any[]) => {
+            if (config.only_guild && (args[0]?.guildId ?? args[0]?.guild?.id) !== config.guildId) return;
+            return event.execute(...args);
+        });
     }
 }
 
@@ -111,9 +118,12 @@ for(const file of noPrefFiles) {
 
 export default client;
 
-startWebsiteMonitor(client)
+if (config.site_monitor) startWebsiteMonitor(client)
+useClient(client)
+startInternalApi(client)
+startRetention()
 
-client.login(config.beta_token); 
+client.login(config.main_bot ? config.token : config.beta_token);
 
 
 process.on("unhandledRejection", (reason, promise) => {

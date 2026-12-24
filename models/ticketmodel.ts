@@ -18,6 +18,7 @@ export interface ITicket extends Document {
     ticket_id: string;
     ticket_channel_id: string;
     ticket_creator_id: string;
+    ticket_type?: string;
     ticket_title: string;
     ticket_description: string;
     users: IUsersTakingPart[];
@@ -48,6 +49,7 @@ const TicketSchema = new Schema<ITicket>({
     ticket_id: String,
     ticket_channel_id: String,
     ticket_creator_id: String,
+    ticket_type: String,
     users: [UsersTakingPartSchema],
     messages: [MessageSchema],
     status: { type: String, enum: ["OPEN", "CLOSED", "PENDING"], default: "OPEN" },

@@ -2,6 +2,10 @@ import { SlashCommandBuilder, MessageFlags, ChatInputCommandInteraction } from "
 import mongoose from "mongoose";
 const db = mongoose.connection;
 
+// One Discord account belongs to one FreyrAds account: linking a new one lets go of the others.
+const unlinkOthers = (discordId: string, keep: mongoose.mongo.ObjectId) =>
+  db.collection("discord_users").updateMany({ discord_user_id: discordId, _id: { $ne: keep } }, { $set: { discord_user_id: "N/A" } });
+
 export default {
   data: new SlashCommandBuilder()
     .setName("verify")
@@ -42,6 +46,7 @@ export default {
     if (!notLinked) {
 
       if (user.discord_user_id === interaction.user.id) {
+        await unlinkOthers(interaction.user.id, user._id);
         return interaction.reply({
           content: "Your FreyrAds account is already linked to your Discord!",
           flags: MessageFlags.Ephemeral,
@@ -60,6 +65,7 @@ export default {
       { verification_code: code },
       { $set: { discord_user_id: interaction.user.id } }
     );
+    await unlinkOthers(interaction.user.id, user._id);
 
     return interaction.reply({
       content: "Your Discord account has been successfully linked!",
