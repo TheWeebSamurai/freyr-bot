@@ -44,6 +44,7 @@ const config = {
     ticket_shared_secret: env("TICKET_SHARED_SECRET"),
     internal_port: Number(env("BOT_INTERNAL_PORT") || 3100),
     transcript_url: env("TRANSCRIPT_URL") || "https://tickets.freyrads.xyz",
+    retention_days: Number(env("TICKET_RETENTION_DAYS") || 90),
     site_monitor: env("SITE_MONITOR") !== "false",
 };
 

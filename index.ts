@@ -7,6 +7,7 @@ import path from 'path'
 import { redis } from './redis.ts'
 import './server.ts'
 import { useClient } from './lib/transcriptAccess'
+import { startRetention } from './lib/retention'
 import { startInternalApi } from './lib/internalApi.ts'
 import './handlers/handleExpired.ts'
 import { WebhookClient } from 'discord.js';
@@ -120,6 +121,7 @@ export default client;
 if (config.site_monitor) startWebsiteMonitor(client)
 useClient(client)
 startInternalApi(client)
+startRetention()
 
 client.login(config.main_bot ? config.token : config.beta_token);
 
